@@ -7,25 +7,70 @@
   <h1>Testing Socket Connection</h1>
 
 <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+
 <script>
-  const socket = io("https://farm-backend-ooji.onrender.com");
 
-  socket.on("connect", () => {
-    console.log("Connected to server");
-    socket.emit("hello", "Hello Server!");
-  });
+// ===== PERMANENT PLAYER ID =====
 
-  socket.on("welcome", (msg) => {
-    console.log("Server says:", msg);
-  });
+let playerId = localStorage.getItem("playerId");
 
-  socket.on("joinedWorld", (data) => {
-    console.log("Joined World:", data.worldId);
-  });
+if(!playerId){
 
-  socket.on("disconnect", () => {
-    console.log("Disconnected from server");
-  });
+playerId = crypto.randomUUID();
+
+localStorage.setItem("playerId",playerId);
+
+console.log("New Player ID Created:",playerId);
+
+}
+
+
+// Send playerId during connection
+const socket = io("http://localhost:3000",{
+
+auth:{
+playerId:playerId
+}
+
+});
+
+
+socket.on("connect",()=>{
+
+console.log("Connected to server");
+
+socket.emit("hello","Hello Server!");
+
+});
+
+
+socket.on("welcome",(msg)=>{
+
+console.log("Server says:",msg);
+
+});
+
+
+socket.on("joinedWorld",(data)=>{
+
+console.log("Joined World:",data.worldId);
+
+});
+
+
+socket.on("playerData",(player)=>{
+
+console.log("Player Loaded:",player);
+
+});
+
+
+socket.on("disconnect",()=>{
+
+console.log("Disconnected from server");
+
+});
+
 </script>
 </body>
 </html>
