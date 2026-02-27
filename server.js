@@ -7,6 +7,10 @@ const cors = require("cors");
 
 const mongoose = require("mongoose");
 
+
+const worldManager = require("./worldManager");
+
+
 const app = express();
 
 app.use(cors());
@@ -28,26 +32,52 @@ const io = new Server(server, {
   }
 });
 
-// When player connects
-io.on("connection", (socket) => {
+io.on("connection",(socket)=>{
 
-  console.log("Player connected:", socket.id);
+console.log("Player connected:",socket.id);
 
-  // Send message to client
-  socket.emit("welcome", "Hello from server 👨‍🌾");
 
-  // Listen for message from client
-  socket.on("hello", (data) => {
-    console.log("Client says:", data);
-  });
+// Assign world
+const worldId =
+worldManager.assignWorld(socket.id);
 
-  socket.on("disconnect", () => {
-    console.log("Player disconnected:", socket.id);
-  });
+
+// Join socket room
+socket.join(worldId);
+
+
+// Send world info to player
+socket.emit("joinedWorld",{
+
+worldId : worldId
 
 });
 
-const PORT = 3000;
+
+// Old welcome message
+socket.emit("welcome","Hello from server 👨‍🌾");
+
+
+// Listen client message
+socket.on("hello",(data)=>{
+
+console.log("Client says:",data);
+
+});
+
+
+// Disconnect
+socket.on("disconnect",()=>{
+
+console.log("Player disconnected:",socket.id);
+
+worldManager.removePlayer(socket.id);
+
+});
+
+});
+
+const PORT = process.env.PORT || 3000;
 
 server.listen(PORT, () => {
 
